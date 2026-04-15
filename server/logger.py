@@ -69,14 +69,14 @@ class ClientLogger:
         self._log(f"  [TRAIN]  Local accuracy = {acc:.2f}%")
 
     def log_sending_protos(self, local_protos):
-        self._log(f"\n  [SEND]  📡 Sending {len(local_protos)} prototypes to server  [{_ts()}]")
+        self._log(f"\n  [SEND]  Sending {len(local_protos)} prototypes to server  [{_ts()}]")
         self._log(f"  {'─'*60}")
         for line in _proto_detail_lines(local_protos):
             self._log(line)
         self._log(f"  {'─'*60}")
 
     def log_received_protos(self, global_protos):
-        self._log(f"\n  [RECV]  📥 Received {len(global_protos)} prototypes from server  [{_ts()}]")
+        self._log(f"\n  [RECV]  Received {len(global_protos)} prototypes from server  [{_ts()}]")
         self._log(f"  {'─'*60}")
         for line in _proto_detail_lines(global_protos):
             self._log(line)
@@ -102,7 +102,7 @@ class ClientLogger:
             )
 
     def model_saved(self, path):
-        self._log(f"  [SAVE]  💾 Model saved → {path}")
+        self._log(f"  [SAVE]  Model saved -> {path}")
 
     def training_complete(self):
         self._log(f"\n{'='*70}")
@@ -126,13 +126,13 @@ class ServerLogger:
         _log(self.path, line)
 
     def client_connected(self, hospital_id, addr):
-        self._log(f"\n  [CONNECT]  🔗 {hospital_id}  from {addr}   [{_ts()}]")
+        self._log(f"\n  [CONNECT]  {hospital_id}  from {addr}   [{_ts()}]")
 
     def client_disconnected(self, hospital_id):
-        self._log(f"  [DISCONNECT]  ❌ {hospital_id}   [{_ts()}]")
+        self._log(f"  [DISCONNECT]  {hospital_id}   [{_ts()}]")
 
     def log_received_protos(self, hospital_id, local_protos, update_count):
-        self._log(f"\n  [RECV]  📦 {hospital_id} — update #{update_count}   [{_ts()}]")
+        self._log(f"\n  [RECV]  {hospital_id} -- update #{update_count}   [{_ts()}]")
         self._log(f"  Received {len(local_protos)} class prototypes:")
         self._log(f"  {'─'*60}")
         for line in _proto_detail_lines(local_protos):
@@ -141,7 +141,7 @@ class ServerLogger:
 
     def log_sending_protos(self, hospital_id, response_protos, cluster_id=None):
         label = f"cluster {cluster_id}" if cluster_id is not None else "global (fallback)"
-        self._log(f"\n  [SEND]  📡 → {hospital_id}   source: {label}   [{_ts()}]")
+        self._log(f"\n  [SEND]  -> {hospital_id}   source: {label}   [{_ts()}]")
         self._log(f"  Sending {len(response_protos)} class prototypes:")
         self._log(f"  {'─'*60}")
         for line in _proto_detail_lines(response_protos):
@@ -156,7 +156,7 @@ class ServerLogger:
         self._log(f"  {'─'*60}")
 
     def checkpoint_saved(self, path, update_count):
-        self._log(f"  [CKPT]  💾 Checkpoint saved → {path}   update #{update_count}")
+        self._log(f"  [CKPT]  Checkpoint saved -> {path}   update #{update_count}")
 
     def clustering_result(self, hospital_to_cluster):
         self._log(f"\n  [CLUSTER]  K-Means result   [{_ts()}]")

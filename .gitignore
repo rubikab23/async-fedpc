@@ -3,3 +3,6 @@ ex
 venv
 .idea
 *.pt
+*.pdf
+*.txt
+

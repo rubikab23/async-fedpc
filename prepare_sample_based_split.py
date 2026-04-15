@@ -11,9 +11,9 @@ SPLIT_RATIOS = [0.33, 0.33, 0.34]
 
 
 HOSPITAL_MISSING_CLASSES = {
-    "hospital_1": [],        # sees all classes
+    "hospital_1": [7],       # misses class 7 (Platelets)
     "hospital_2": [2, 5],    # misses class 2 and 5
-    "hospital_3": []        # misses class 4
+    "hospital_3": [4]        # misses class 4
 }
 
 os.makedirs(SAVE_DIR, exist_ok=True)

@@ -38,8 +38,10 @@ def evaluate(model_path, train_data_path, test_data_path):
     test_dataset = NPZDataset(test_data_path)
     test_loader = DataLoader(test_dataset, batch_size=128, shuffle=False)
 
-    # ✅ Build model
-    model = CNN(num_classes=1)  # classifier not used
+    # ✅ Build model — auto-detect num_classes from checkpoint
+    sd = torch.load(model_path, map_location=device)
+    num_classes = sd['fc.weight'].shape[0]
+    model = CNN(num_classes=num_classes)
     model = load_encoder(model, model_path, device)
     model.to(device)
     model.eval()

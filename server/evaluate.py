@@ -1,20 +1,24 @@
 import os
+import glob
 import torch
 from torch.utils.data import DataLoader
 from hospital.dataset import NPZDataset
 from hospital.model import CNN
 
-BACKBONE_PATH = "artifacts/encoder.pt"
+N_CLASSES = 8
 
 def evaluate_global(global_protos, device="cpu"):
-    if not os.path.exists(BACKBONE_PATH):
-        print("⚠️ Encoder not found — skipping global evaluation")
+    # Find the most recent local model checkpoint from any hospital
+    checkpoints = glob.glob("local_models/*.pt")
+    if not checkpoints:
+        print("⚠️ No local model checkpoint found — skipping global evaluation")
         return None
 
-    model = CNN(num_classes=1)
-    model.encoder.load_state_dict(
-        torch.load(BACKBONE_PATH, map_location=device, weights_only=True)
-    )
+    latest = max(checkpoints, key=os.path.getmtime)
+    sd = torch.load(latest, map_location=device, weights_only=True)
+    num_classes = sd['fc.weight'].shape[0]
+    model = CNN(num_classes=num_classes, device=device)
+    model.load_state_dict(sd)
     model.to(device)
     model.eval()
 
@@ -26,7 +30,7 @@ def evaluate_global(global_protos, device="cpu"):
             continue
             
         ds = NPZDataset(test_path)
-        dl = DataLoader(ds, batch_size=128)
+        dl = DataLoader(ds, batch_size=64)
 
         with torch.no_grad():
             for x, _, yg in dl:
@@ -61,4 +65,4 @@ def evaluate_global(global_protos, device="cpu"):
     if total == 0:
         return None
         
-    return 100.0 * correct / total
+    return 100.0 * correct / total

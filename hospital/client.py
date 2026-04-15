@@ -15,11 +15,14 @@ hospital = sys.argv[1]
 logger = ClientLogger(hospital)
 
 ds = NPZDataset(f"fedpc_bloodmnist_npz/{hospital}/train.npz")
-dl = torch.utils.data.DataLoader(ds, BATCH_SIZE, shuffle=True)
+dl = torch.utils.data.DataLoader(ds, BATCH_SIZE, shuffle=True, num_workers=0)
 
 device = 'cuda' if torch.cuda.is_available() else 'cpu'
 model = CNN(len(ds.classes), device=device)
-opt = torch.optim.Adam(model.parameters(), lr=1e-3)
+# Use lower LR since backbone is pretrained — avoids overwriting learned features
+opt = torch.optim.Adam(model.parameters(), lr=LR)
+# Cosine annealing with warm restarts every 5 rounds for consistent convergence
+scheduler = torch.optim.lr_scheduler.CosineAnnealingWarmRestarts(opt, T_0=5, eta_min=1e-5)
 os.makedirs("local_models", exist_ok=True)
 
 sock = socket.socket()
@@ -34,10 +37,11 @@ if ack != "ACK":
 global_protos = {}
 
 for r in range(ROUNDS):
-    lam = min(LAMBDA_PROTO, 0.5 * (r + 1))
+    # Full lambda strength by round 2 (was: 0.5 * round — too slow)
+    lam = min(LAMBDA_PROTO, LAMBDA_PROTO * (r + 1) / 2)
     logger.round_start(r, ROUNDS, lam)
 
-    acc = train(model, dl, opt, global_protos, lam)
+    acc = train(model, dl, opt, scheduler, global_protos, lam)
     logger.train_result(acc)
 
     model_path = f"local_models/{hospital}_round_{r}.pt"
@@ -58,4 +62,4 @@ for r in range(ROUNDS):
     logger.log_proto_delta(local_protos, global_protos)
 
 sock.close()
-logger.training_complete()
+logger.training_complete()

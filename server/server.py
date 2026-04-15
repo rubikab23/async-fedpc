@@ -97,7 +97,7 @@ def handle_client(conn, addr):
     logger.client_disconnected(hospital_id)
 
 
-logger._log("\n🚀 ASYN-FEDPC Server Started")
+logger._log("\nASYN-FEDPC Server Started")
 
 sock = socket.socket()
 sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
