@@ -20,7 +20,7 @@ dl = torch.utils.data.DataLoader(ds, BATCH_SIZE, shuffle=True, num_workers=0)
 device = 'cuda' if torch.cuda.is_available() else 'cpu'
 model = CNN(len(ds.classes), device=device)
 # Use lower LR since backbone is pretrained — avoids overwriting learned features
-opt = torch.optim.Adam(model.parameters(), lr=LR)
+opt = torch.optim.Adam(model.parameters(), lr=LR, weight_decay=1e-4)
 # Cosine annealing with warm restarts every 5 rounds for consistent convergence
 scheduler = torch.optim.lr_scheduler.CosineAnnealingWarmRestarts(opt, T_0=5, eta_min=1e-5)
 os.makedirs("local_models", exist_ok=True)

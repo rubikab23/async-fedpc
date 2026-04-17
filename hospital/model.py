@@ -1,7 +1,6 @@
 import torch
 import torch.nn as nn
 
-
 class CNN(nn.Module):
     def __init__(self, num_classes, device='cuda' if torch.cuda.is_available() else 'cpu'):
         super().__init__()
@@ -29,7 +28,6 @@ class CNN(nn.Module):
             # Block 4
             nn.Conv2d(128, 256, 3, padding=1),
             nn.BatchNorm2d(256),
-            nn.ReLU(),
             nn.AdaptiveAvgPool2d(1),   # -> 1x1x256
         ).to(device)
 
